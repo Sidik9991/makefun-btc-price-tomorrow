@@ -65,10 +65,16 @@ function score(line: string): number {
 }
 
 function shrink(line: string): string {
-  // Shrink-to-fit, never fail: drop the trailing clause at the last comma
-  // first; last resort, hard-truncate at a word boundary.
+  // Shrink-to-fit, never fail: prefer cutting at the last sentence boundary
+  // so the call stays a complete sentence; then drop the trailing clause at
+  // the last comma; last resort, hard-truncate at a word boundary.
   let out = line.trim();
   while (out.length > GATE_MAX) {
+    const sentence = out.lastIndexOf(". ");
+    if (sentence > 60) {
+      out = out.slice(0, sentence + 1).trim();
+      continue;
+    }
     const cut = Math.max(out.lastIndexOf(","), out.lastIndexOf(";"));
     if (cut > 60) out = out.slice(0, cut).trim();
     else out = out.slice(0, GATE_MAX).replace(/\s+\S*$/, "").trim();
